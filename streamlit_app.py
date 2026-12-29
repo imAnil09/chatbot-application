@@ -1,5 +1,12 @@
-
+import os
 import streamlit as st
+
+# Load Groq API key from Streamlit Secrets
+try:
+    os.environ["GROQ_API_KEY"] = st.secrets["GROQ_API_KEY"]
+except (KeyError, FileNotFoundError):
+    pass
+
 from app.services.chatbot import ChatBot
 
 st.set_page_config(
@@ -11,19 +18,16 @@ st.set_page_config(
 st.title("🤖 Chat Bot")
 st.caption("Powered by Groq")
 
-# Keep conversation history for this browser session
 if "chatbot" not in st.session_state:
     st.session_state.chatbot = ChatBot()
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Display previous messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# Accept user input
 if prompt := st.chat_input("Ask me anything..."):
     st.session_state.messages.append(
         {"role": "user", "content": prompt}
